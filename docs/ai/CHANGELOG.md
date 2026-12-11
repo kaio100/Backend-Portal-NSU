@@ -3,6 +3,7 @@
 Uma linha por mudança relevante, mais recente primeiro. Detalhe: `git show <commit>`. Os documentos de estado atual (`docs/ai/*`) não carregam histórico; ele fica aqui.
 
 ## 2026-12-11
+- `reorganizar_storage_r2`: lê o banco em páginas de 20 mil por id e repete a leitura/gravação se a conexão cair (o pooler do Supabase derrubava a leitura única de ~483 mil registros de `arquivos` após ~2 min na simulação de 11/12). Teste novo de reconexão.
 - Storage R2: o motor (`adn_nfse_downloader.resolve_xml_path`/`save_xml_file`) compara e grava o XML em bytes. Com `read_text`, o `\r\n` virava `\n`, o XML com CRLF nunca batia com o arquivo já salvo e era regravado com sufixo (`_2`, `_3`…) a cada consulta: 501 mil objetos em `xml/` para 80 mil únicos (3,03 GB redundantes) em 11/12. PDF espelho novo passa a ser gravado em `PDF/` (`storage_service.PREFIXO_PDF`), não mais em `pdf-espelho/`. Novo script `reorganizar_storage_r2.py` (simulação por padrão; `--aplicar`): reaponta o banco para uma cópia de cada XML duplicado e apaga as outras, limpa referências e apaga `pdf-oficial/`, copia `pdf-espelho/` para `PDF/` e reaponta `notas.pdf_espelho_storage_key`/`arquivos.storage_key`, apaga `test-*`. Só apaga objeto que nenhum registro usa. `limpar_orfaos_storage` olha também `PDF/`. Testes `tests/test_reorganizar_storage_r2.py`; suíte 367 passados, 2 pulados (Python 3.13).
 
 ## 2026-10-30

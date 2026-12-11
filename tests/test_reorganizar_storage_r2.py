@@ -85,7 +85,9 @@ def _cenario():
         return storage, nota.id, empresa.id
 
 
-def test_simulacao_nao_altera_nada_e_aplicacao_reorganiza():
+def test_simulacao_nao_altera_nada_e_aplicacao_reorganiza(monkeypatch):
+    # Pagina minuscula: exercita a leitura do banco em varias paginas.
+    monkeypatch.setattr(reorg, "PAGINA_BANCO", 1)
     storage, nota_id, empresa_id = _cenario()
     antes = dict(storage.client.objetos)
 
@@ -143,3 +145,20 @@ def test_xml_com_crlf_nao_gera_copia(tmp_path, monkeypatch):
     assert primeiro == segundo
     assert primeiro.read_bytes() == XML
     assert len(list(tmp_path.glob("*.xml"))) == 1
+
+
+def test_leitura_reconecta_quando_a_conexao_cai(monkeypatch):
+    from sqlalchemy.exc import OperationalError
+
+    monkeypatch.setattr(reorg.time, "sleep", lambda _s: None)
+    chamadas = {"n": 0}
+
+    def instavel():
+        chamadas["n"] += 1
+        if chamadas["n"] < 3:
+            raise OperationalError("select", {}, Exception("server closed the connection unexpectedly"))
+        return "ok"
+
+    with SessionLocal() as db:
+        assert reorg._com_retentativa(db, instavel) == "ok"
+    assert chamadas["n"] == 3
