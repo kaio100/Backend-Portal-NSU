@@ -448,16 +448,20 @@ def build_xml_filename(nsu: str, chave: str, xml_texto: str) -> Tuple[str, Dict[
     return fallback, resumo, False
 
 
-def resolve_xml_path(filename: str, nsu: str, chave: str, xml_texto: str) -> Path:
-    path = DIR_XML / filename
-    if not path.exists():
-        return path
-
+def _mesmo_conteudo(path: Path, xml_bytes: bytes) -> bool:
+    # Compara bytes: read_text() converte \r\n em \n e fazia XML com CRLF
+    # nunca bater com o original, gravando uma copia nova (_2, _3...) a cada consulta.
     try:
-        if path.read_text(encoding="utf-8", errors="replace") == xml_texto:
-            return path
+        return path.read_bytes() == xml_bytes
     except Exception:
-        pass
+        return False
+
+
+def resolve_xml_path(filename: str, nsu: str, chave: str, xml_texto: str) -> Path:
+    xml_bytes = xml_texto.encode("utf-8")
+    path = DIR_XML / filename
+    if not path.exists() or _mesmo_conteudo(path, xml_bytes):
+        return path
 
     stem = path.stem
     suffix = path.suffix
@@ -466,24 +470,14 @@ def resolve_xml_path(filename: str, nsu: str, chave: str, xml_texto: str) -> Pat
         DIR_XML / f"{stem}_{sanitize_filename_part(chave[-8:], max_length=20)}{suffix}",
     ]
     for candidato in candidatos:
-        if not candidato.exists():
+        if not candidato.exists() or _mesmo_conteudo(candidato, xml_bytes):
             return candidato
-        try:
-            if candidato.read_text(encoding="utf-8", errors="replace") == xml_texto:
-                return candidato
-        except Exception:
-            pass
 
     contador = 2
     while True:
         candidato = DIR_XML / f"{stem}_{contador}{suffix}"
-        if not candidato.exists():
+        if not candidato.exists() or _mesmo_conteudo(candidato, xml_bytes):
             return candidato
-        try:
-            if candidato.read_text(encoding="utf-8", errors="replace") == xml_texto:
-                return candidato
-        except Exception:
-            pass
         contador += 1
 
 
@@ -491,7 +485,8 @@ def save_xml_file(nsu: str, chave: str, xml_texto: str) -> Tuple[Path, Dict[str,
     filename, resumo, nome_bonito = build_xml_filename(nsu, chave, xml_texto)
     xml_path = resolve_xml_path(filename, nsu, chave, xml_texto)
     if not xml_path.exists():
-        xml_path.write_text(xml_texto, encoding="utf-8")
+        # write_bytes grava exatamente o que veio do ADN (sem traduzir quebras de linha).
+        xml_path.write_bytes(xml_texto.encode("utf-8"))
     return xml_path, resumo, nome_bonito
 
 

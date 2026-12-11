@@ -306,8 +306,13 @@ def build_pdf_oficial_key(cnpj_empresa: str, ano: str, mes: str, filename: str) 
     return _date_key("pdf-oficial", cnpj_empresa, ano, mes, filename)
 
 
+# Pasta dos PDFs espelho. Ate dez/2026 era "pdf-espelho/"; o script
+# reorganizar_storage_r2 move o que ja existia para "PDF/".
+PREFIXO_PDF = "PDF"
+
+
 def build_pdf_espelho_key(cnpj_empresa: str, ano: str, mes: str, filename: str) -> str:
-    return _date_key("pdf-espelho", cnpj_empresa, ano, mes, filename)
+    return _date_key(PREFIXO_PDF, cnpj_empresa, ano, mes, filename)
 
 
 def build_certificado_key(cnpj_empresa: str, certificado_id: str, filename: str) -> str:

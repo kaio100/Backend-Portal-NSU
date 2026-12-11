@@ -1,7 +1,7 @@
 """Acha (e, com --aplicar, apaga) arquivos do storage que nenhum registro usa.
 
-Olha so os prefixos gravados pelo portal: xml/, pdf-oficial/, pdf-espelho/ e
-certificados/. Um arquivo e orfao quando nao aparece em arquivos.storage_key,
+Olha so os prefixos gravados pelo portal: xml/, PDF/ (e os antigos pdf-oficial/
+e pdf-espelho/) e certificados/. Um arquivo e orfao quando nao aparece em arquivos.storage_key,
 nas chaves de notas (xml, pdf oficial, pdf espelho, backup do arquivamento),
 em eventos.xml_storage_key nem em certificados.storage_key.
 
@@ -25,7 +25,7 @@ from backend.app.db.models import Arquivo, Certificado, Evento, Nota
 from backend.app.db.session import SessionLocal, init_db
 from backend.app.services.storage_service import StorageService, get_storage_service
 
-PREFIXOS = ("xml/", "pdf-oficial/", "pdf-espelho/", "certificados/")
+PREFIXOS = ("xml/", "PDF/", "pdf-oficial/", "pdf-espelho/", "certificados/")
 
 
 def _normalizar(chave: str | None) -> str | None:

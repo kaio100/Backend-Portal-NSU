@@ -1,9 +1,9 @@
 # Índice de arquivos versionados
 
-> Gerado por `docs/ai/gerado/gerar_indices.py` em 2026-10-30 sobre o commit `92ef5454`. Não editar à mão.
+> Gerado por `docs/ai/gerado/gerar_indices.py` em 2026-12-11 sobre o commit `57ab60a`. Não editar à mão.
 
 
-365 arquivos (fora `backend/danfse/vendor/`, que é instalado pelo Composer).
+363 arquivos (fora `backend/danfse/vendor/`, que é instalado pelo Composer).
 
 
 ## `./`
@@ -18,10 +18,10 @@
 | `Dockerfile` |  |  |
 | `README.md` | 240 |  |
 | `RETENCOES_REGRAS.xlsx` |  |  |
-| `adn_nfse_downloader.py` | 973 | ADN NFS-e Downloader |
+| `adn_nfse_downloader.py` | 968 | ADN NFS-e Downloader |
 | `alembic.ini` | 7 |  |
 | `docker-compose.yml` | 32 |  |
-| `empresas.example.json` | 0 |  |
+| `empresas.example.json` | 21 |  |
 | `iniciar_local.py` | 63 | Executa consultas reais com persistencia exclusivamente local. |
 | `requirements-dev.txt` | 4 |  |
 | `requirements.txt` | 15 |  |
@@ -231,7 +231,7 @@
 | `retencoes_regras_service.py` | 182 |  |
 | `secrets_service.py` | 66 |  |
 | `storage_naming_service.py` | 54 |  |
-| `storage_service.py` | 339 |  |
+| `storage_service.py` | 344 |  |
 | `valor_liquido_backfill_service.py` | 47 |  |
 | `volumetria_service.py` | 192 | Numeros agregados para a secao Volumetria do painel administrativo. |
 
@@ -389,7 +389,7 @@
 | Arquivo | Linhas | Descrição (docstring) |
 |---|---:|---|
 | `RETENCOES_REGRAS.xlsx` |  |  |
-| `consultas_auto.json` | 0 |  |
+| `consultas_auto.json` | 20 |  |
 
 ## `docs/ai/`
 
@@ -398,12 +398,10 @@
 | `00_LEIA_PRIMEIRO.md` | 63 |  |
 | `API.md` | 58 |  |
 | `ARCHITECTURE_CURRENT.md` | 139 |  |
-| `CHANGELOG.md` | 79 |  |
-| `CHANGELOG.md` | 79 |  |
-| `CHANGELOG.md` | 79 |  |
+| `CHANGELOG.md` | 82 |  |
 | `CHANGE_IMPACT.md` | 73 |  |
 | `DATABASE.md` | 87 |  |
-| `FINDINGS.md` | 119 |  |
+| `FINDINGS.md` | 120 |  |
 | `OPERATIONS.md` | 154 |  |
 | `PLANO_CARGA_BANCO.md` | 114 |  |
 | `PLANO_LAYOUT_PLANILHA.md` | 75 |  |
