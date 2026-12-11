@@ -1,9 +1,9 @@
 # Índice de arquivos versionados
 
-> Gerado por `docs/ai/gerado/gerar_indices.py` em 2026-12-11 sobre o commit `57ab60a`. Não editar à mão.
+> Gerado por `docs/ai/gerado/gerar_indices.py` em 2026-12-11 sobre o commit `fb5e588`. Não editar à mão.
 
 
-363 arquivos (fora `backend/danfse/vendor/`, que é instalado pelo Composer).
+365 arquivos (fora `backend/danfse/vendor/`, que é instalado pelo Composer).
 
 
 ## `./`
@@ -184,6 +184,7 @@
 | `regenerar_carimbos_pdfs.py` | 135 | Regenera PDFs espelho de notas canceladas ou substituidas. |
 | `regenerar_espelhos_competencia.py` | 161 | Regenera exclusivamente PDFs espelho de uma competência e certificado. |
 | `regenerar_espelhos_desde.py` | 166 | Regenera o PDF espelho das notas emitidas a partir de uma data (padrao 01/09/2026). |
+| `reorganizar_storage_r2.py` | 364 | Reorganiza o bucket R2: tira XML duplicado, apaga pdf-oficial/, move |
 | `resetar_2fa_admin.py` | 42 | Zera a verificacao em duas etapas de um administrador que perdeu o celular. |
 | `rotacionar_segredos.py` | 53 | Recifra as senhas de certificado com a chave nova de SECRETS_KEY. |
 | `sincronizar_cnpjs_portal.py` | 189 |  |
@@ -398,7 +399,7 @@
 | `00_LEIA_PRIMEIRO.md` | 63 |  |
 | `API.md` | 58 |  |
 | `ARCHITECTURE_CURRENT.md` | 139 |  |
-| `CHANGELOG.md` | 82 |  |
+| `CHANGELOG.md` | 83 |  |
 | `CHANGE_IMPACT.md` | 73 |  |
 | `DATABASE.md` | 87 |  |
 | `FINDINGS.md` | 120 |  |
@@ -525,6 +526,7 @@
 | `test_rbac.py` | 71 |  |
 | `test_relatorio_layout_planning_hub.py` | 188 |  |
 | `test_releitura_mes_anterior.py` | 158 | Releitura desde o 1o dia do mes anterior: na volta de uma parada e a pedido. |
+| `test_reorganizar_storage_r2.py` | 164 |  |
 | `test_retencoes_regras.py` | 266 |  |
 | `test_security_config.py` | 74 |  |
 | `test_seguranca_admin.py` | 254 | Brechas fechadas em 15/10/2026: limite de tentativas no banco, 2FA e sessao |

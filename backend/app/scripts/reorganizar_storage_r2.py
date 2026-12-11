@@ -23,17 +23,19 @@ from __future__ import annotations
 
 import argparse
 import json
+import time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import PurePosixPath
 from typing import Any, Iterable, Iterator
 
 from sqlalchemy import select, update
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
-from backend.app.db.models import Arquivo, Evento, Nota
+from backend.app.db.models import Arquivo, Certificado, Evento, Nota
 from backend.app.db.session import SessionLocal, init_db
-from backend.app.scripts.limpar_orfaos_storage import _chaves_em_uso
+from backend.app.scripts.limpar_orfaos_storage import _normalizar
 from backend.app.services.storage_service import PREFIXO_PDF
 
 ETAPAS = ("duplicados", "pdf_oficial", "pdf", "testes")
@@ -99,7 +101,7 @@ def _apagar_se_livre(db: Session, storage: Any, candidatos: list[str], aplicar: 
         # Na simulacao o banco ainda nao foi repontado; a conferencia de uso
         # so faz sentido depois da etapa de banco.
         return {"candidatos": len(candidatos), "em_uso": None, "apagados": 0}
-    em_uso = _chaves_em_uso(db, pfx_inativos=False)
+    em_uso = _chaves_em_uso_paginado(db)
     livres = [chave for chave in candidatos if chave not in em_uso]
     return {
         "candidatos": len(candidatos),
@@ -115,14 +117,60 @@ def _bytes(objetos: Iterable[dict]) -> int:
 # ---------------------------------------------------------------- banco
 
 
+PAGINA_BANCO = 20000
+TENTATIVAS_BANCO = 5
+
+
+def _com_retentativa(db: Session, funcao):
+    """Roda uma leitura curta; se a conexao cair (pooler do Supabase), tenta de novo."""
+    for tentativa in range(1, TENTATIVAS_BANCO + 1):
+        try:
+            return funcao()
+        except OperationalError:
+            db.rollback()
+            db.close()
+            if tentativa == TENTATIVAS_BANCO:
+                raise
+            time.sleep(2 * tentativa)
+
+
+def _paginar(db: Session, modelo: Any, colunas: list, filtro: Any) -> Iterator[tuple]:
+    """Le em paginas por id, cada uma numa consulta curta (evita queda em leitura longa)."""
+    ultimo_id = 0
+    while True:
+        consulta = (
+            select(modelo.id, *colunas)
+            .where(filtro, modelo.id > ultimo_id)
+            .order_by(modelo.id)
+            .limit(PAGINA_BANCO)
+        )
+        linhas = _com_retentativa(db, lambda: db.execute(consulta).all())
+        if not linhas:
+            return
+        yield from linhas
+        ultimo_id = linhas[-1][0]
+
+
+def _gravar_em_lotes(db: Session, modelo: Any, mudancas: list[dict]) -> None:
+    # Agrupa por conjunto de colunas para o UPDATE em lote por chave primaria.
+    por_formato: dict[tuple, list[dict]] = defaultdict(list)
+    for valores in mudancas:
+        por_formato[tuple(sorted(valores))].append(valores)
+    for grupo in por_formato.values():
+        for lote in _lotes(grupo, LOTE_BANCO):
+            def gravar(lote=lote):
+                db.execute(update(modelo), lote)
+                db.commit()
+            # UPDATE pelo id com valor fixo: repetir o lote e seguro.
+            _com_retentativa(db, gravar)
+
+
 def _repontar(db: Session, modelo: Any, coluna: Any, mapa: dict[str, str], prefixo: str,
               aplicar: bool, coluna_nome_arquivo: Any = None) -> int:
     """Troca chaves antigas pelas novas (pelo id, em lotes). Devolve quantas linhas mudam."""
-    consulta = select(modelo.id, coluna, *( [coluna_nome_arquivo] if coluna_nome_arquivo is not None else [] )).where(
-        coluna.like(f"{prefixo}%")
-    )
+    colunas = [coluna] + ([coluna_nome_arquivo] if coluna_nome_arquivo is not None else [])
     mudancas: list[dict] = []
-    for linha in db.execute(consulta).yield_per(5000):
+    for linha in _paginar(db, modelo, colunas, coluna.like(f"{prefixo}%")):
         atual = linha[1]
         nova = mapa.get(atual)
         if not nova:
@@ -134,15 +182,28 @@ def _repontar(db: Session, modelo: Any, coluna: Any, mapa: dict[str, str], prefi
                 valores[coluna_nome_arquivo.key] = PurePosixPath(nova).name
         mudancas.append(valores)
     if aplicar:
-        # Agrupa por conjunto de colunas para o UPDATE em lote por chave primaria.
-        por_formato: dict[tuple, list[dict]] = defaultdict(list)
-        for valores in mudancas:
-            por_formato[tuple(sorted(valores))].append(valores)
-        for grupo in por_formato.values():
-            for lote in _lotes(grupo, LOTE_BANCO):
-                db.execute(update(modelo), lote)
-                db.commit()
+        _gravar_em_lotes(db, modelo, mudancas)
     return len(mudancas)
+
+
+def _chaves_em_uso_paginado(db: Session) -> set[str]:
+    """Mesma regra do limpar_orfaos_storage._chaves_em_uso (todos os PFX contam), lida em paginas."""
+    em_uso: set[str] = set()
+    fontes = [
+        (Arquivo, Arquivo.storage_key),
+        (Nota, Nota.xml_storage_key),
+        (Nota, Nota.pdf_oficial_storage_key),
+        (Nota, Nota.pdf_espelho_storage_key),
+        (Nota, Nota.arquivo_backup_storage_key),
+        (Evento, Evento.xml_storage_key),
+        (Certificado, Certificado.storage_key),
+    ]
+    for modelo, coluna in fontes:
+        for _, valor in _paginar(db, modelo, [coluna], coluna.isnot(None)):
+            chave = _normalizar(valor)
+            if chave:
+                em_uso.add(chave)
+    return em_uso
 
 
 # ---------------------------------------------------------------- etapas
@@ -196,9 +257,11 @@ def etapa_pdf_oficial(db: Session, storage: Any, aplicar: bool) -> dict:
         "registros_arquivos_removidos": db.query(Arquivo.id).filter(filtro_arquivo).count(),
     }
     if aplicar:
-        db.execute(update(Nota).where(filtro_nota).values(pdf_oficial_storage_key=None))
-        db.query(Arquivo).filter(filtro_arquivo).delete(synchronize_session=False)
-        db.commit()
+        def limpar():
+            db.execute(update(Nota).where(filtro_nota).values(pdf_oficial_storage_key=None))
+            db.query(Arquivo).filter(filtro_arquivo).delete(synchronize_session=False)
+            db.commit()
+        _com_retentativa(db, limpar)
     resultado["apagar"] = _apagar_se_livre(db, storage, [obj["Key"] for obj in objetos], aplicar)
     return resultado
 

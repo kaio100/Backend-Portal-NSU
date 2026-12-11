@@ -1,9 +1,9 @@
 # Índice de símbolos Python
 
-> Gerado por `docs/ai/gerado/gerar_indices.py` em 2026-12-11 sobre o commit `57ab60a`. Não editar à mão.
+> Gerado por `docs/ai/gerado/gerar_indices.py` em 2026-12-11 sobre o commit `fb5e588`. Não editar à mão.
 
 
-1028 símbolos de nível de módulo.
+1045 símbolos de nível de módulo.
 
 Classes e funções de nível de módulo, com os métodos das classes. Para o comportamento, leia o código; este índice só localiza.
 
@@ -98,6 +98,7 @@ Classes e funções de nível de módulo, com os métodos das classes. Para o co
 - `backend/app/scripts/regenerar_carimbos_pdfs.py`: **`Relatorio`** :39 · `_gerar_pdf` :50 · `executar` :61 · `main` :117
 - `backend/app/scripts/regenerar_espelhos_competencia.py`: **`ItemResultado`** :21 · **`Relatorio`** :34 · `_sha256` :47 · `executar` :51 · `main` :143
 - `backend/app/scripts/regenerar_espelhos_desde.py`: `_sha256` :34 · `main` :38
+- `backend/app/scripts/reorganizar_storage_r2.py`: `listar_objetos` :55 · `_lotes` :77 · `apagar_objetos` :82 · `_apagar_se_livre` :96 · `_bytes` :113 · `_com_retentativa` :124 · `_paginar` :137 · `_gravar_em_lotes` :154 · `_repontar` :168 · `_chaves_em_uso_paginado` :189 · `etapa_duplicados` :212 · `etapa_pdf_oficial` :248 · `_nova_chave_pdf` :269 · `etapa_pdf` :273 · `etapa_testes` :315 · `executar` :330 · `main` :345
 - `backend/app/scripts/resetar_2fa_admin.py`: `executar` :20 · `main` :33
 - `backend/app/scripts/rotacionar_segredos.py`: `executar` :23 · `main` :43
 - `backend/app/scripts/sincronizar_cnpjs_portal.py`: `_digits` :20 · `_chunks` :24 · `coletar_cnpjs_online` :29 · `consultar_base_local` :40 · `_status_simples` :75 · `montar_cache` :79 · `sincronizar` :104 · `main` :161
