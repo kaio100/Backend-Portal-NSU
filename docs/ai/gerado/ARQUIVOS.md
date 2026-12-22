@@ -1,6 +1,6 @@
 # Índice de arquivos versionados
 
-> Gerado por `docs/ai/gerado/gerar_indices.py` em 2026-12-11 sobre o commit `fb5e588`. Não editar à mão.
+> Gerado por `docs/ai/gerado/gerar_indices.py` em 2026-12-22 sobre o commit `2414c6b`. Não editar à mão.
 
 
 365 arquivos (fora `backend/danfse/vendor/`, que é instalado pelo Composer).
@@ -183,7 +183,7 @@
 | `reconciliar_storage.py` | 46 | Compara referencias de XML/PDF no banco com os objetos existentes no storage. |
 | `regenerar_carimbos_pdfs.py` | 135 | Regenera PDFs espelho de notas canceladas ou substituidas. |
 | `regenerar_espelhos_competencia.py` | 161 | Regenera exclusivamente PDFs espelho de uma competência e certificado. |
-| `regenerar_espelhos_desde.py` | 166 | Regenera o PDF espelho das notas emitidas a partir de uma data (padrao 01/09/2026). |
+| `regenerar_espelhos_desde.py` | 180 | Regenera o PDF espelho das notas emitidas a partir de uma data (padrao 01/09/2026). |
 | `reorganizar_storage_r2.py` | 364 | Reorganiza o bucket R2: tira XML duplicado, apaga pdf-oficial/, move |
 | `resetar_2fa_admin.py` | 42 | Zera a verificacao em duas etapas de um administrador que perdeu o celular. |
 | `rotacionar_segredos.py` | 53 | Recifra as senhas de certificado com a chave nova de SECRETS_KEY. |
@@ -220,8 +220,8 @@
 | `nfse_status_service.py` | 173 | Classificacao fiscal de um XML do ADN: nota ou evento, e qual o seu status. |
 | `nfse_xml_parser.py` | 764 |  |
 | `notas_archive_service.py` | 168 |  |
-| `notas_download_service.py` | 333 |  |
-| `notas_service.py` | 946 |  |
+| `notas_download_service.py` | 364 |  |
+| `notas_service.py` | 947 |  |
 | `nsu_control_service.py` | 235 |  |
 | `operacao_service.py` | 243 | Saude da operacao: estado da fila, vigia com aviso e retencao de logs. |
 | `operational_fields_service.py` | 294 |  |
@@ -231,7 +231,7 @@
 | `retencoes_calculo_service.py` | 297 |  |
 | `retencoes_regras_service.py` | 182 |  |
 | `secrets_service.py` | 66 |  |
-| `storage_naming_service.py` | 54 |  |
+| `storage_naming_service.py` | 81 |  |
 | `storage_service.py` | 344 |  |
 | `valor_liquido_backfill_service.py` | 47 |  |
 | `volumetria_service.py` | 192 | Numeros agregados para a secao Volumetria do painel administrativo. |
@@ -399,10 +399,10 @@
 | `00_LEIA_PRIMEIRO.md` | 63 |  |
 | `API.md` | 58 |  |
 | `ARCHITECTURE_CURRENT.md` | 139 |  |
-| `CHANGELOG.md` | 83 |  |
+| `CHANGELOG.md` | 86 |  |
 | `CHANGE_IMPACT.md` | 73 |  |
 | `DATABASE.md` | 87 |  |
-| `FINDINGS.md` | 120 |  |
+| `FINDINGS.md` | 121 |  |
 | `OPERATIONS.md` | 154 |  |
 | `PLANO_CARGA_BANCO.md` | 114 |  |
 | `PLANO_LAYOUT_PLANILHA.md` | 75 |  |

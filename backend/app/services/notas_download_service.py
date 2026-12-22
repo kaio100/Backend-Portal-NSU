@@ -20,7 +20,11 @@ from backend.app.db.models import Arquivo, Nota
 from backend.app.repositories import arquivos_repo, notas_repo
 from backend.app.schemas.notas import NotasDownloadFiltros, NotasDownloadLoteRequest
 from backend.app.services import notas_service, portal_support_service, relatorio_layouts_service
-from backend.app.services.storage_naming_service import build_nota_base_filename, build_zip_empresa_folder
+from backend.app.services.storage_naming_service import (
+    build_nota_base_filename,
+    build_zip_empresa_folder,
+    ordenar_candidatos_pdf,
+)
 from backend.app.services.storage_service import StorageService
 
 
@@ -112,23 +116,34 @@ def _zip_folder_for_arquivo(nota: Nota, tipo: str, raiz: str, varias_empresas: b
     return f"{raiz}/{kind_folder}"
 
 
-def _select_arquivos(
+def _select_candidatos(
     arquivos: Iterable[Arquivo],
     incluir_xml: bool,
     incluir_pdf: bool,
-) -> list[Arquivo]:
+    chave_pdf_nota: str | None = None,
+) -> list[list[Arquivo]]:
+    """Um grupo por arquivo a entregar; cada grupo lista os registros na ordem de tentativa."""
     by_tipo: dict[str, list[Arquivo]] = {"XML": [], "PDF_ESPELHO": []}
     for arquivo in arquivos:
         tipo = _canonical_tipo(arquivo.tipo)
         if tipo in by_tipo:
             by_tipo[tipo].append(arquivo)
 
-    selected: list[Arquivo] = []
-    if incluir_xml:
-        selected.extend(by_tipo["XML"][:1])
-    if incluir_pdf:
-        selected.extend(by_tipo["PDF_ESPELHO"][:1])
-    return selected
+    grupos: list[list[Arquivo]] = []
+    if incluir_xml and by_tipo["XML"]:
+        grupos.append(by_tipo["XML"])
+    if incluir_pdf and by_tipo["PDF_ESPELHO"]:
+        grupos.append(ordenar_candidatos_pdf(by_tipo["PDF_ESPELHO"], chave_pdf_nota))
+    return grupos
+
+
+def _select_arquivos(
+    arquivos: Iterable[Arquivo],
+    incluir_xml: bool,
+    incluir_pdf: bool,
+    chave_pdf_nota: str | None = None,
+) -> list[Arquivo]:
+    return [grupo[0] for grupo in _select_candidatos(arquivos, incluir_xml, incluir_pdf, chave_pdf_nota)]
 
 
 def _get_storage_bytes(storage: StorageService, arquivo: Arquivo) -> tuple[Arquivo, bytes | None, Exception | None]:
@@ -136,6 +151,21 @@ def _get_storage_bytes(storage: StorageService, arquivo: Arquivo) -> tuple[Arqui
         return arquivo, storage.get_bytes(arquivo.storage_key), None
     except Exception as exc:
         return arquivo, None, exc
+
+
+def _get_primeiro_disponivel(
+    storage: StorageService, candidatos: list[Arquivo]
+) -> tuple[Arquivo, bytes | None, Exception | None]:
+    """Tenta os registros em ordem; devolve o primeiro que existe no storage."""
+    resultado: tuple[Arquivo, bytes | None, Exception | None] | None = None
+    for arquivo in candidatos:
+        resultado = _get_storage_bytes(storage, arquivo)
+        if resultado[2] is None and resultado[1] is not None:
+            return resultado
+    assert resultado is not None
+    # Nenhum existe: reporta o primeiro (o que deveria ter sido entregue).
+    primeiro = candidatos[0]
+    return primeiro, None, resultado[2]
 
 
 def limpar_zips_temporarios(max_age_hours: int | None = None) -> int:
@@ -206,14 +236,15 @@ def gerar_zip_notas(
         if arquivo.nota_id is not None:
             arquivos_por_nota[int(arquivo.nota_id)].append(arquivo)
 
-    arquivos_selecionados: list[tuple[Nota, Arquivo]] = []
+    arquivos_selecionados: list[tuple[Nota, list[Arquivo]]] = []
     for nota in notas:
-        selecionados = _select_arquivos(
+        grupos = _select_candidatos(
             arquivos_por_nota.get(int(nota.id), []),
             incluir_xml=payload.incluir_xml,
             incluir_pdf=payload.incluir_pdf,
+            chave_pdf_nota=nota.pdf_espelho_storage_key,
         )
-        arquivos_selecionados.extend((nota, arquivo) for arquivo in selecionados)
+        arquivos_selecionados.extend((nota, grupo) for grupo in grupos)
 
     registros_disponiveis = len(arquivos_selecionados)
     if registros_disponiveis == 0 and not payload.incluir_relatorio:
@@ -245,7 +276,7 @@ def gerar_zip_notas(
             for start in range(0, len(arquivos_selecionados), batch_size):
                 batch = arquivos_selecionados[start : start + batch_size]
                 resultados = executor.map(
-                    lambda item: _get_storage_bytes(storage, item[1]),
+                    lambda item: _get_primeiro_disponivel(storage, item[1]),
                     batch,
                 )
                 for (nota, _), (arquivo, content, error) in zip(batch, resultados):

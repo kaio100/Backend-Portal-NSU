@@ -52,3 +52,30 @@ def build_nota_base_filename(nota: Any) -> str:
     }.get(status, "")
     base = f"NFS-e {numero}"
     return safe_file_name(f"{prefixo} {base}" if prefixo else base, fallback=base)
+
+
+# Pastas antigas do PDF (apagadas do R2 em dez/2026). Um registro que ainda
+# aponta para elas quase sempre e um arquivo que nao existe mais.
+PREFIXOS_PDF_LEGADOS = ("pdf-espelho/", "pdf-oficial/")
+
+
+def eh_chave_pdf_legada(chave: str | None) -> bool:
+    return str(chave or "").replace("\\", "/").lstrip("/").startswith(PREFIXOS_PDF_LEGADOS)
+
+
+def ordenar_candidatos_pdf(arquivos: list[Any], chave_nota: str | None = None) -> list[Any]:
+    """Ordem de tentativa dos registros de PDF de uma nota.
+
+    Primeiro o registro da chave gravada na nota (se nao for pasta antiga),
+    depois os que nao estao em pasta antiga, e entre iguais o mais novo.
+    Antes o download pegava o registro mais antigo, que depois da limpeza de
+    dez/2026 apontava para pdf-espelho/ (apagada) mesmo havendo outro em PDF/.
+    """
+
+    def prioridade(arquivo: Any) -> tuple[int, int, int]:
+        chave = getattr(arquivo, "storage_key", None)
+        legado = eh_chave_pdf_legada(chave)
+        da_nota = bool(chave_nota) and chave == chave_nota and not legado
+        return (0 if da_nota else 1, 1 if legado else 0, -int(getattr(arquivo, "id", 0) or 0))
+
+    return sorted(arquivos, key=prioridade)

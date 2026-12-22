@@ -11,6 +11,7 @@ from backend.app.db.models import Arquivo, ConferenciaHistorico, Empresa, Nota
 from backend.app.repositories import arquivos_repo, empresas_repo, notas_repo
 from backend.app.services import cnpj_cache_service
 from backend.app.services.operational_fields_service import aplicar_campos_operacionais, definir_valor_exibicao
+from backend.app.services.storage_naming_service import ordenar_candidatos_pdf
 
 
 class NotaServiceError(RuntimeError):
@@ -172,7 +173,7 @@ def _selecionar_arquivos_visiveis(arquivos: list[Arquivo]) -> list[Arquivo]:
     if por_tipo["XML"]:
         selecionados.append(por_tipo["XML"][0])
     if por_tipo["PDF_ESPELHO"]:
-        selecionados.append(por_tipo["PDF_ESPELHO"][0])
+        selecionados.append(ordenar_candidatos_pdf(por_tipo["PDF_ESPELHO"])[0])
     return selecionados
 
 
