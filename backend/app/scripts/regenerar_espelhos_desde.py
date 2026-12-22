@@ -9,6 +9,10 @@ guardado e nao grava nada. Com `--aplicar`, troca o arquivo na mesma chave de
 storage e atualiza `arquivos` (tamanho e checksum); se o banco falhar, devolve o
 PDF anterior ao storage. Notas sem espelho (por exemplo, so tinham o PDF oficial
 que nao existe mais) ganham um espelho novo.
+
+Chave antiga (pasta `pdf-espelho/`, apagada em dez/2026) nao e reaproveitada: o
+PDF novo vai para `PDF/` e a nota e o registro em `arquivos` sao repontados.
+Com `--so-ausentes`, so mexe nas notas cujo PDF nao existe no storage.
 """
 
 from __future__ import annotations
@@ -26,6 +30,7 @@ from backend.app.db.models import Arquivo, Empresa, Nota
 from backend.app.db.session import SessionLocal, init_db
 from backend.app.services.danfse_service import DanfseService, friendly_pdf_filename
 from backend.app.services.nfse_xml_parser import extrair_dados_nfse
+from backend.app.services.storage_naming_service import eh_chave_pdf_legada, ordenar_candidatos_pdf
 from backend.app.services.storage_service import build_pdf_espelho_key, get_storage_service
 
 DESDE_PADRAO = "2026-09-01"
@@ -42,6 +47,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limite", type=int, default=None, help="Maximo de notas nesta execucao")
     parser.add_argument("--aplicar", action="store_true", help="Grava no storage; sem esta opcao e so simulacao")
     parser.add_argument("--relatorio", type=Path, default=None, help="Grava o resultado por nota em JSON")
+    parser.add_argument("--so-ausentes", action="store_true",
+                        help="So notas cujo PDF nao existe no storage (nao refaz PDF que ja existe)")
     args = parser.parse_args(argv)
     desde = date.fromisoformat(args.desde)
 
@@ -76,6 +83,12 @@ def main(argv: list[str] | None = None) -> int:
             item = {"nota_id": int(nota.id), "numero_nfse": nota.numero_nfse, "status": "pendente"}
             itens.append(item)
             try:
+                chave = nota.pdf_espelho_storage_key
+                if chave and eh_chave_pdf_legada(chave):
+                    chave = None
+                if args.so_ausentes and chave and storage.exists(chave):
+                    item["status"] = "ja_existe"
+                    continue
                 if not storage.exists(nota.xml_storage_key):
                     item["status"] = "ignorada_xml_ausente"
                     continue
@@ -83,7 +96,6 @@ def main(argv: list[str] | None = None) -> int:
                 novo, _ = gerador.generate(xml_bytes, watermark=nota.status_documento)
                 novo_hash = _sha256(novo)
 
-                chave = nota.pdf_espelho_storage_key
                 antigo: bytes | None = None
                 if chave and storage.exists(chave):
                     antigo = storage.get_bytes(chave)
@@ -109,11 +121,13 @@ def main(argv: list[str] | None = None) -> int:
                 storage.put_bytes(chave, novo, content_type="application/pdf")
                 try:
                     nota.pdf_espelho_storage_key = chave
-                    arquivo = (
+                    registros = (
                         db.query(Arquivo)
                         .filter(Arquivo.nota_id == nota.id, Arquivo.tipo.in_(("PDF_ESPELHO", "pdf_espelho")))
-                        .first()
+                        .all()
                     )
+                    # Reaponta o registro que o download usaria primeiro.
+                    arquivo = ordenar_candidatos_pdf(registros, chave)[0] if registros else None
                     if arquivo is None:
                         arquivo = Arquivo(
                             empresa_id=nota.empresa_id,
