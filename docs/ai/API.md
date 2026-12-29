@@ -37,7 +37,7 @@ Criar, editar e desativar empresa: admin. **Enviar certificado** (`POST /certifi
 `GET /notas` e `/notas/todas` são as rotas mais pesadas: de 8 a 15 s com o worker rodando em 08/10 (ARCH-002).
 
 ### Utilitários
-`GET /cnpj/{cnpj}` (base local da Receita + cache), `POST /api/danfse/gerar` (operador; XML ≤ 5 MB; PHP com timeout de 60 s), `/storage/health|test-write|test-read|list` (os três últimos só admin; `list` percorre o bucket inteiro e filtra por CNPJ e grupo no Python).
+`GET /cnpj/{cnpj}` (base local da Receita + cache), `POST /api/danfse/gerar` (operador; XML ≤ 5 MB; carimbo pelo status da nota no banco; PHP com timeout de 60 s), `/storage/health|test-write|test-read|list` (os três últimos só admin; `list` percorre o bucket inteiro e filtra por CNPJ e grupo no Python).
 
 ### Saúde
 `GET /health` (estático: não reflete worker nem agendador), `/db/health` (`SELECT 1`), `/storage/health` (só informa o backend). `/health/operacao` (vigia: fila parada, falhas por hora, empresas sem consulta) e `/metrics` (contadores em memória, formato Prometheus) com token.

@@ -105,7 +105,7 @@ Tempos: a chamada ao ADN tem timeout de 240 s e até 5 tentativas (espera de 20�
 `POST|GET /notas/download-lote` → `notas_service.buscar_notas_exportacao` (sem canceladas/substituídas; teto 10.000) → até 16 threads baixam do R2 → ZIP temporário → resposta e apagamento. `POST /relatorios/conferencia` → XLSX (teto 20.000). Tudo síncrono dentro da requisição.
 
 ### DANFSe avulso
-`POST /api/danfse/gerar` (operador) → valida raiz NFS-e e tamanho → `php generate.php` com timeout de 60 s → PDF.
+`POST /api/danfse/gerar` (operador) → valida raiz NFS-e e tamanho → status da nota pela chave, no grupo do usuário (`status_para_carimbo`) → `php generate.php` com o carimbo, com timeout de 60 s → PDF.
 
 ## Cadeias de dependência
 

@@ -1,9 +1,9 @@
 # Índice de símbolos Python
 
-> Gerado por `docs/ai/gerado/gerar_indices.py` em 2026-12-29 sobre o commit `6def4f9`. Não editar à mão.
+> Gerado por `docs/ai/gerado/gerar_indices.py` em 2026-12-29 sobre o commit `d3341a5`. Não editar à mão.
 
 
-1060 símbolos de nível de módulo.
+1061 símbolos de nível de módulo.
 
 Classes e funções de nível de módulo, com os métodos das classes. Para o comportamento, leia o código; este índice só localiza.
 
@@ -15,7 +15,7 @@ Classes e funções de nível de módulo, com os métodos das classes. Para o co
 - `backend/app/api/routers/certificados.py`: `_ler_certificado_limitado` :33 · `_limitar_tentativas_senha` :44 · `_handle_error` :52 · `_garantir_certificado_do_grupo` :58 · `_form_bool` :65 · `_form_int` :71 · `_validar_nsu_inicio` :78 · `_first_form_value` :84 · `_first_upload_file` :92 · `_resolve_certificado_ref` :103 · `create_certificado_compat` :124 · `upload_certificado` :199 · `autocadastrar_certificado` :238 · `create_certificado_empresa` :282 · `list_certificados_empresa` :310 · `list_certificados` :320 · `update_certificado_compat` :330 · `vencimentos_certificados` :369 · `get_certificado` :379 · `testar_certificado` :391 · `update_certificado` :406 · `salvar_senha_certificado` :434 · `status_senha_certificado` :455 · `remover_senha_certificado` :464 · `testar_senha_salva` :477 · `delete_certificado` :491
 - `backend/app/api/routers/cnpj.py`: `status_base_cnpj` :16 · `consultar_cnpj` :21
 - `backend/app/api/routers/consultas.py`: `get_consultas_status` :22 · `iniciar_consultas` :31 · `desativar_consultas` :41 · `releitura_mes_anterior` :57
-- `backend/app/api/routers/danfse.py`: `gerar_danfse` :16
+- `backend/app/api/routers/danfse.py`: `gerar_danfse` :17
 - `backend/app/api/routers/db_health.py`: `db_health` :11
 - `backend/app/api/routers/empresas.py`: `_handle_error` :19 · `create_empresa` :26 · `list_empresas` :34 · `resumo_operacional_empresas` :43 · `get_empresa` :66 · `update_empresa` :75 · `delete_empresa` :84
 - `backend/app/api/routers/eventos.py`: `list_eventos` :17
@@ -117,7 +117,7 @@ Classes e funções de nível de módulo, com os métodos das classes. Para o co
 - `backend/app/services/cnpj_receita_service.py`: **`CnpjReceitaError`** :15 · `normalizar_cnpj` :19 · `_database_path` :26 · `_connect` :30 · `consultar_cnpj` :39 · `consultar_cnpj_cacheado` :76 · `consultar_cnpjs` :112 · `status_simples` :158 · `_status_base_cached` :182 · `status_base` :207
 - `backend/app/services/consultas_service.py`: `_now` :27 · `_as_aware` :31 · `_effective_limite` :37 · `_effective_pausa` :42 · `_status_filter` :50 · `get_monitoramento_config` :54 · `is_enabled` :71 · `listar_grupos_automaticos_ativos` :80 · `_count_processos` :85 · `_list_processos` :90 · `descrever_monitor` :95 · `montar_status` :128 · `_active_consulta_certificado_ids` :164 · `list_certificados_elegiveis` :177 · `_create_consulta_job` :231 · `enqueue_consultas_pendentes` :275 · `_consulta_avulsa` :331 · `solicitar_releitura_mes_anterior` :348 · `_cancelar_consultas_dos_certificados` :363 · `iniciar_consultas_automaticas` :381 · `iniciar_certificado_sem_substituir_monitor` :415 · `desativar_consultas_automaticas` :467
 - `backend/app/services/contas_service.py`: **`ContaError`** :34 (__init__) · `_agora` :42 · `_aware` :46 · `_hash_token` :52 · `_hash_codigo` :56 · `_novo_codigo` :64 · `_normalizar_email` :68 · `criar_convite` :75 · `_convite_dict` :98 · `listar_convites` :112 · `revogar_convite` :122 · `_convite_valido` :133 · `info_convite` :149 · `criar_conta` :157 · `_enviar_codigo_verificacao` :197 · `reenviar_codigo` :223 · `verificar_email` :236 · `solicitar_redefinicao` :272 · `redefinir_senha` :300 · `trocar_senha` :321
-- `backend/app/services/danfse_service.py`: **`DanfseError`** :17 · `_local_name` :21 · `_numero_nfse` :25 · `friendly_pdf_filename` :41 · **`DanfseService`** :48 (__init__, generate)
+- `backend/app/services/danfse_service.py`: **`DanfseError`** :19 · `_local_name` :23 · `_numero_nfse` :27 · `status_para_carimbo` :43 · `friendly_pdf_filename` :71 · **`DanfseService`** :78 (__init__, generate)
 - `backend/app/services/email_service.py`: **`EmailServiceError`** :17 · `envio_disponivel` :21 · `enviar_email` :25 · `_modelo` :50 · `enviar_codigo_cadastro` :61 · `enviar_codigo_senha` :71
 - `backend/app/services/empresas_service.py`: **`EmpresaServiceError`** :10 · `criar_empresa` :14 · `listar_empresas` :23 · `obter_empresa` :27 · `atualizar_empresa` :34 · `desativar_empresa` :45
 - `backend/app/services/eventos_sync_service.py`: **`EventosSyncError`** :32 · `_certificado_da_empresa` :43 · `_base_adn` :64 · **`SessaoCertificado`** :71 (__init__, consultar, fechar, __enter__, __exit__) · `_payload_eventos` :115 · `consultar_eventos_adn` :127 · `sincronizar_eventos_nota` :149 · `aplicar_eventos_payload` :184

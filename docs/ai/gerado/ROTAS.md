@@ -1,6 +1,6 @@
 # Índice de rotas HTTP
 
-> Gerado por `docs/ai/gerado/gerar_indices.py` em 2026-12-29 sobre o commit `6def4f9`. Não editar à mão.
+> Gerado por `docs/ai/gerado/gerar_indices.py` em 2026-12-29 sobre o commit `d3341a5`. Não editar à mão.
 
 
 110 rotas declaradas nos routers. **Acesso**: a dependência mais forte encontrada (router, decorador, parâmetro ou chamada direta). **Grupo**: o corpo da função chama um filtro por grupo (`require_*_grupo`, `usuario.grupo`, escopo do admin). É uma detecção textual: confira o código antes de concluir que uma rota é segura ou insegura.
@@ -24,7 +24,7 @@
 | `/admin/usuarios/{usuario_id}/2fa/reset` | POST | `admin.py::resetar_2fa_usuario` | 446 | admin geral | sim |
 | `/admin/usuarios/{usuario_id}/redefinir-senha` | POST | `admin.py::redefinir_senha` | 293 | admin | sim |
 | `/admin/volumetria` | GET | `admin.py::volumetria` | 370 | admin | sim |
-| `/api/danfse/gerar` | POST | `danfse.py::gerar_danfse` | 16 | operador | — |
+| `/api/danfse/gerar` | POST | `danfse.py::gerar_danfse` | 17 | operador | sim |
 | `/arquivos/{arquivo_id}/download` | GET | `arquivos.py::download_arquivo` | 38 | login | sim |
 | `/arquivos/{arquivo_id}/preview` | GET | `arquivos.py::visualizar_arquivo` | 58 | login | sim |
 | `/arquivos/{arquivo_id}/view` | GET | `arquivos.py::visualizar_arquivo` | 58 | login | sim |
