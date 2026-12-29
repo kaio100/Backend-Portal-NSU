@@ -89,8 +89,14 @@ def _texto(root: ElementTree.Element, nome: str) -> str:
     return ""
 
 
-def _digitos(valor: str) -> str:
-    return re.sub(r"\D", "", valor or "")
+def normalizar_chave(valor: str | None) -> str:
+    """Chave de acesso sem separadores, preservando as letras.
+
+    Desde dez/2026 o ADN emite chaves alfanumericas (final como "0000QNE91").
+    Tirar as letras produzia uma chave que nao existe, e o cancelamento nunca
+    encontrava a nota.
+    """
+    return re.sub(r"[^0-9A-Za-z]", "", valor or "").upper()
 
 
 def _normalizar(valor: str) -> str:
@@ -109,7 +115,7 @@ def _codigo_evento(root: ElementTree.Element) -> str | None:
 def _classificar_evento(root: ElementTree.Element) -> ClassificacaoXml:
     codigo = _codigo_evento(root)
     descricao = _normalizar(_texto(root, "xDesc"))
-    chave_afetada = _digitos(_texto(root, "chNFSe")) or None
+    chave_afetada = normalizar_chave(_texto(root, "chNFSe")) or None
 
     if codigo in EVENTOS_CANCELAM:
         status, rotulo = STATUS_CANCELADA, ROTULO_CANCELADA
@@ -139,7 +145,7 @@ def _classificar_evento(root: ElementTree.Element) -> ClassificacaoXml:
 
 def _classificar_nota(root: ElementTree.Element) -> ClassificacaoXml:
     cstat = _texto(root, "cStat")
-    chave_substituida = _digitos(_texto(root, "chSubstda")) or None
+    chave_substituida = normalizar_chave(_texto(root, "chSubstda")) or None
     if cstat in CSTAT_VALIDOS:
         return ClassificacaoXml(
             tipo="nota",

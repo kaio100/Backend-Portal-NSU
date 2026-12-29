@@ -93,6 +93,7 @@ Recomendação: apagar a lista "sem referência" num commit só, com a suíte co
 | RSK-009/010 corte silencioso em 5.000 | F5 (`26f65cb9`): `buscar_notas_exportacao` + erro acima do teto |
 | RSK-011 GET de download com menos filtros | F5: GET aceita os mesmos filtros do POST |
 | RSK-012 `/auth/criar-conta` inexistente | F4 (`87672e78`): cadastro por convite |
+| Chave alfanumérica perdia as letras e o evento não achava a nota (CONFIRMADO: produção em 29/12 e `tests/test_chave_alfanumerica.py`) | branch `fix/chave-nfse-alfanumerica`; dados gravados dependem de `reaplicar_eventos_status --aplicar` (REG-014) |
 | Classificação de status por palavras | `2052dd62` + script `corrigir_status_fiscal` (REG-014) |
 | Certificado vencido repetido na fila | Sai da fila (REG-042); ~90 falhas por dia sumiram após o deploy de 06/10 |
 | Monitor restringido pelo autocadastro | F6 (`66ee175e`): REG-039 + vigia de empresas sem consulta |
