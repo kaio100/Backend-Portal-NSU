@@ -2,6 +2,9 @@
 
 Uma linha por mudança relevante, mais recente primeiro. Detalhe: `git show <commit>`. Os documentos de estado atual (`docs/ai/*`) não carregam histórico; ele fica aqui.
 
+## 2026-12-29
+- Chave de acesso alfanumérica: `nfse_status_service` e `legacy_ingestion_service._extract_chave_from_xml` tiravam as letras da chave do evento e de `chSubstda`; o cancelamento era gravado e não achava a nota, que seguia "autorizada" (produção em 29/12: 215 canceladas e 21 substituídas, em notas desde 08/12). Agora `normalizar_chave` preserva as letras; o comando `eventos` do motor também. Novo script `reaplicar_eventos_status` (simulação por padrão; `--aplicar`, `--regenerar-pdf`) conserta os eventos gravados e aplica o status, inclusive em 3 notas numéricas com cancelamento desfeito por versão antiga. Testes `tests/test_chave_alfanumerica.py`; suíte 380 passados, 2 pulados.
+
 ## 2026-12-22
 - PDF no download: `notas_download_service` e `notas_service._selecionar_arquivos_visiveis` pegavam o registro `PDF_ESPELHO` mais antigo. Depois que `pdf-espelho/` foi apagada do R2, 60.929 notas tinham esse registro apontando para objeto inexistente (28.769 delas com outro registro válido em `PDF/`); na SPE Garden 002 (dez/2026) 10 de 46 PDFs sumiam do ZIP. Agora a ordem é: chave da nota (fora de pasta antiga), depois registros fora de `pdf-espelho/`/`pdf-oficial/`, depois o mais novo; o ZIP tenta o próximo registro se o primeiro não existir (`storage_naming_service.ordenar_candidatos_pdf`). `regenerar_espelhos_desde`: não reaproveita chave em pasta antiga (grava em `PDF/` e reaponta nota e registro) e ganhou `--so-ausentes`. Testes `tests/test_pdf_registro_antigo.py`; suíte 371 passados, 2 pulados.
 

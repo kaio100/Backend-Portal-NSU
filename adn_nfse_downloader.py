@@ -844,7 +844,8 @@ def cmd_baixar(args: argparse.Namespace) -> None:
 
 def cmd_eventos(args: argparse.Namespace) -> None:
     cfg = Config.from_env(args.ambiente)
-    chave = so_digitos(args.chave)
+    # A chave pode ter letras: so tira separadores.
+    chave = re.sub(r"[^0-9A-Za-z]", "", args.chave or "").upper()
     if not chave:
         raise RuntimeError("Informe --chave")
 

@@ -363,18 +363,35 @@ def _text_digits(value: str) -> str:
     return re.sub(r"\D", "", value or "")
 
 
+# Id do XML ("NFS"/"EVT"/"PRE" + chave) ou a propria chave. A chave comeca pelo
+# codigo IBGE (7 digitos) e o resto pode ter letras.
+_CHAVE_COM_PREFIXO = re.compile(r"[A-Z]{0,4}(\d{7}[0-9A-Z]{33,})")
+_CHAVE_NO_NOME = re.compile(r"(?<![0-9A-Z])(\d{7}[0-9A-Z]{43})(?![0-9A-Z])")
+
+
+def _chave_do_valor(value: str | None) -> str:
+    """Chave (ultimos 50 caracteres) contida em um Id ou campo, ou vazio."""
+    encontrada = _CHAVE_COM_PREFIXO.fullmatch((value or "").strip().upper())
+    if encontrada:
+        return encontrada.group(1)[-50:]
+    digits = _text_digits(value or "")
+    return digits[-50:] if len(digits) >= 40 else ""
+
+
 def _extract_chave_from_xml(xml_path: Path, root: ElementTree.Element | None = None) -> str:
     if root is not None:
         for element in root.iter():
             for attr_value in element.attrib.values():
-                digits = _text_digits(attr_value)
-                if len(digits) >= 40:
-                    return digits[-50:] if len(digits) > 50 else digits
-        chave = _find_text(root, "chNFSe", "ChaveAcesso", "ChaveNFe", "ChaveNFSe", "Chave")
-        digits = _text_digits(chave)
-        if len(digits) >= 40:
-            return digits[-50:] if len(digits) > 50 else digits
+                chave = _chave_do_valor(attr_value)
+                if chave:
+                    return chave
+        chave = _chave_do_valor(_find_text(root, "chNFSe", "ChaveAcesso", "ChaveNFe", "ChaveNFSe", "Chave"))
+        if chave:
+            return chave
 
+    no_nome = _CHAVE_NO_NOME.search(xml_path.stem.upper())
+    if no_nome:
+        return no_nome.group(1)
     filename_digits = _text_digits(xml_path.stem)
     if len(filename_digits) >= 40:
         return filename_digits[-50:]

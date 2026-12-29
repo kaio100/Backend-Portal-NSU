@@ -1,9 +1,9 @@
 # Índice de arquivos versionados
 
-> Gerado por `docs/ai/gerado/gerar_indices.py` em 2026-12-22 sobre o commit `2414c6b`. Não editar à mão.
+> Gerado por `docs/ai/gerado/gerar_indices.py` em 2026-12-29 sobre o commit `6def4f9`. Não editar à mão.
 
 
-365 arquivos (fora `backend/danfse/vendor/`, que é instalado pelo Composer).
+368 arquivos (fora `backend/danfse/vendor/`, que é instalado pelo Composer).
 
 
 ## `./`
@@ -18,7 +18,7 @@
 | `Dockerfile` |  |  |
 | `README.md` | 240 |  |
 | `RETENCOES_REGRAS.xlsx` |  |  |
-| `adn_nfse_downloader.py` | 968 | ADN NFS-e Downloader |
+| `adn_nfse_downloader.py` | 969 | ADN NFS-e Downloader |
 | `alembic.ini` | 7 |  |
 | `docker-compose.yml` | 32 |  |
 | `empresas.example.json` | 21 |  |
@@ -178,6 +178,7 @@
 | `promover_admin.py` | 61 | Promove uma conta ja existente a administrador (papel admin). |
 | `promover_usuarios_locais.py` | 117 |  |
 | `r2_common.py` | 29 |  |
+| `reaplicar_eventos_status.py` | 262 | Aplica nas notas os cancelamentos/substituicoes ja gravados e ainda sem efeito. |
 | `recalcular_alertas_fiscais.py` | 260 | Recalcula os alertas fiscais (subitem LC116, ISS retido, valor liquido) |
 | `reconciliar_notas_certificados.py` | 218 |  |
 | `reconciliar_storage.py` | 46 | Compara referencias de XML/PDF no banco com os objetos existentes no storage. |
@@ -213,11 +214,11 @@
 | `empresas_service.py` | 47 |  |
 | `eventos_sync_service.py` | 277 | Consulta os eventos de uma NFS-e no ADN e aplica na nota ja importada. |
 | `job_lease_service.py` | 61 | Heartbeat independente da ingestao, durante toda a execucao real do job. |
-| `legacy_ingestion_service.py` | 1581 |  |
+| `legacy_ingestion_service.py` | 1598 |  |
 | `legacy_processing_service.py` | 917 |  |
 | `locks_service.py` | 46 |  |
 | `logs_service.py` | 103 |  |
-| `nfse_status_service.py` | 173 | Classificacao fiscal de um XML do ADN: nota ou evento, e qual o seu status. |
+| `nfse_status_service.py` | 179 | Classificacao fiscal de um XML do ADN: nota ou evento, e qual o seu status. |
 | `nfse_xml_parser.py` | 764 |  |
 | `notas_archive_service.py` | 168 |  |
 | `notas_download_service.py` | 364 |  |
@@ -399,10 +400,10 @@
 | `00_LEIA_PRIMEIRO.md` | 63 |  |
 | `API.md` | 58 |  |
 | `ARCHITECTURE_CURRENT.md` | 139 |  |
-| `CHANGELOG.md` | 86 |  |
+| `CHANGELOG.md` | 89 |  |
 | `CHANGE_IMPACT.md` | 73 |  |
 | `DATABASE.md` | 87 |  |
-| `FINDINGS.md` | 121 |  |
+| `FINDINGS.md` | 122 |  |
 | `OPERATIONS.md` | 154 |  |
 | `PLANO_CARGA_BANCO.md` | 114 |  |
 | `PLANO_LAYOUT_PLANILHA.md` | 75 |  |
@@ -489,6 +490,7 @@
 | `test_auth_account.py` | 101 |  |
 | `test_carga_banco.py` | 136 | Regressoes de carga: DTO sem N+1 e indices correspondentes ao cursor. |
 | `test_certificados_contagem.py` | 26 |  |
+| `test_chave_alfanumerica.py` | 199 | Chave de acesso com letras (ADN, dez/2026): o evento precisa achar a nota. |
 | `test_classificacao_status_nfse.py` | 330 | Classificacao de status da NFS-e com XML reais do ADN (mascarados). |
 | `test_cnpj_receita.py` | 118 |  |
 | `test_cnpj_receita_cache.py` | 77 |  |
@@ -521,6 +523,7 @@
 | `test_notas_tipo_direcao.py` | 171 |  |
 | `test_operational_fields.py` | 584 |  |
 | `test_paginacao_cursor.py` | 129 | Paginacao por cursor em /notas (X-Next-Cursor): continua de onde a pagina |
+| `test_pdf_registro_antigo.py` | 47 |  |
 | `test_portal_support_endpoints.py` | 1201 |  |
 | `test_prestador_pessoa_fisica.py` | 49 |  |
 | `test_rbac.py` | 71 |  |
