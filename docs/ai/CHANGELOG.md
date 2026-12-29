@@ -3,6 +3,7 @@
 Uma linha por mudança relevante, mais recente primeiro. Detalhe: `git show <commit>`. Os documentos de estado atual (`docs/ai/*`) não carregam histórico; ele fica aqui.
 
 ## 2026-12-29
+- DANFSe avulso com carimbo: `POST /api/danfse/gerar` recebe só o XML, que não muda quando a nota é cancelada, e gerava o PDF de nota cancelada como válida. Agora `danfse_service.status_para_carimbo` busca o status pela chave, só nas empresas do grupo do usuário, e carimba CANCELADA/SUBSTITUÍDA. XML de nota fora do sistema continua sem consulta de status. Testes `tests/test_danfse_gerado_carimbo.py`.
 - Chave de acesso alfanumérica: `nfse_status_service` e `legacy_ingestion_service._extract_chave_from_xml` tiravam as letras da chave do evento e de `chSubstda`; o cancelamento era gravado e não achava a nota, que seguia "autorizada" (produção em 29/12: 215 canceladas e 21 substituídas, em notas desde 08/12). Agora `normalizar_chave` preserva as letras; o comando `eventos` do motor também. Novo script `reaplicar_eventos_status` (simulação por padrão; `--aplicar`, `--regenerar-pdf`) conserta os eventos gravados e aplica o status, inclusive em 3 notas numéricas com cancelamento desfeito por versão antiga. Testes `tests/test_chave_alfanumerica.py`; suíte 380 passados, 2 pulados.
 
 ## 2026-12-22

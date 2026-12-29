@@ -9,9 +9,11 @@ from pathlib import Path
 
 from defusedxml import DefusedXmlException
 from defusedxml import ElementTree as SafeET
+from sqlalchemy.orm import Session
 
 from backend.app.core.config import settings
 from backend.app.core.observability import alert_failure, metrics
+from backend.app.db.models import Empresa, Nota
 
 
 class DanfseError(RuntimeError):
@@ -36,6 +38,34 @@ def _numero_nfse(xml_content: bytes) -> str:
         if _local_name(element.tag) == "nnfse" and (element.text or "").strip():
             return re.sub(r"[^A-Za-z0-9_-]", "", element.text.strip())[:80] or "documento"
     return "documento"
+
+
+def status_para_carimbo(db: Session, xml_content: bytes, grupo: str) -> str | None:
+    """Status da nota gravado no banco, para carimbar o PDF gerado do XML.
+
+    O XML da nota nao muda quando ela e cancelada: o cancelamento chega em um
+    evento separado. Sem esta consulta o DANFSe saia como nota valida.
+    """
+    # Import tardio: legacy_ingestion_service importa este modulo.
+    from backend.app.services.legacy_ingestion_service import _extract_chave_from_xml
+
+    if not xml_content or len(xml_content) > max(1, int(settings.danfse_xml_max_bytes)):
+        return None  # generate() devolve o erro certo
+    try:
+        root = SafeET.fromstring(xml_content)
+    except (ET.ParseError, DefusedXmlException):
+        return None
+    chave = _extract_chave_from_xml(Path(""), root)
+    if not chave:
+        return None
+    # A mesma nota pode existir na empresa prestadora e na tomadora.
+    status = {
+        valor
+        for (valor,) in db.query(Nota.status_documento)
+        .join(Empresa, Empresa.id == Nota.empresa_id)
+        .filter(Nota.chave == chave, Empresa.grupo == grupo)
+    }
+    return next((valor for valor in ("cancelada", "substituida") if valor in status), None)
 
 
 def friendly_pdf_filename(dados: dict) -> str:

@@ -1,6 +1,6 @@
 # Índice de arquivos versionados
 
-> Gerado por `docs/ai/gerado/gerar_indices.py` em 2026-12-29 sobre o commit `6def4f9`. Não editar à mão.
+> Gerado por `docs/ai/gerado/gerar_indices.py` em 2026-12-29 sobre o commit `d3341a5`. Não editar à mão.
 
 
 368 arquivos (fora `backend/danfse/vendor/`, que é instalado pelo Composer).
@@ -57,7 +57,7 @@
 | `certificados.py` | 496 |  |
 | `cnpj.py` | 34 |  |
 | `consultas.py` | 63 |  |
-| `danfse.py` | 36 |  |
+| `danfse.py` | 39 |  |
 | `db_health.py` | 21 |  |
 | `empresas.py` | 89 |  |
 | `eventos.py` | 45 |  |
@@ -209,7 +209,7 @@
 | `cnpj_receita_service.py` | 214 |  |
 | `consultas_service.py` | 502 |  |
 | `contas_service.py` | 325 | Contas por convite, confirmacao de e-mail e redefinicao de senha por codigo. |
-| `danfse_service.py` | 113 |  |
+| `danfse_service.py` | 143 |  |
 | `email_service.py` | 78 | E-mail transacional pelo Resend (codigo de cadastro e de redefinicao de senha). |
 | `empresas_service.py` | 47 |  |
 | `eventos_sync_service.py` | 277 | Consulta os eventos de uma NFS-e no ADN e aplica na nota ja importada. |
@@ -400,7 +400,7 @@
 | `00_LEIA_PRIMEIRO.md` | 63 |  |
 | `API.md` | 58 |  |
 | `ARCHITECTURE_CURRENT.md` | 139 |  |
-| `CHANGELOG.md` | 89 |  |
+| `CHANGELOG.md` | 90 |  |
 | `CHANGE_IMPACT.md` | 73 |  |
 | `DATABASE.md` | 87 |  |
 | `FINDINGS.md` | 122 |  |
